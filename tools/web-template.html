@@ -1,0 +1,1002 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050713">
+  <meta name="description" content="PIXEL MUSK — 一个可以发射火箭、会眨眼、能换色的 80×90 像素版马斯克。">
+  <title>PIXEL MUSK · 像素版马斯克</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%23050713'/%3E%3Cpath fill='%235ad7ff' d='M3 13V3h2l3 4 3-4h2v10h-2V6l-3 4-3-4v7z'/%3E%3C/svg%3E">
+  <style>
+    @font-face {
+      font-family: 'Silkscreen';
+      src: url(data:font/ttf;base64,__FONT_REGULAR__) format('truetype');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Silkscreen';
+      src: url(data:font/ttf;base64,__FONT_BOLD__) format('truetype');
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --bg: #050713;
+      --panel: #0a0f24;
+      --panel-2: #0b1027;
+      --line: #2a365f;
+      --line-soft: #18213f;
+      --cream: #f7f3e8;
+      --white: #f7f9ff;
+      --muted: #8e9bc0;
+      --muted-2: #66739c;
+      --cyan: #5ad7ff;
+      --orange: #ff8a4c;
+      --mars: #e36a38;
+      --yellow: #ffd166;
+      --green: #8be28b;
+      --red: #ff6b6b;
+      --violet: #9b8cff;
+      --accent: var(--cyan);
+      --accent-2: var(--orange);
+      --glow: rgba(90, 215, 255, .18);
+      --pixel-font: 'Silkscreen', 'Courier New', ui-monospace, monospace;
+      --ui-font: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, sans-serif;
+    }
+    body[data-mode="mars"] {
+      --accent: var(--orange);
+      --accent-2: var(--cyan);
+      --glow: rgba(255, 138, 76, .2);
+    }
+    body[data-mode="night"] {
+      --accent: var(--violet);
+      --accent-2: var(--cyan);
+      --glow: rgba(155, 140, 255, .2);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--cream);
+      font-family: var(--ui-font);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    ::selection { background: var(--cyan); color: #03101a; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button { font: inherit; }
+    button:focus-visible, a:focus-visible, canvas:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 3px;
+    }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+
+    .backdrop {
+      position: fixed; inset: 0; z-index: -2; pointer-events: none;
+      background:
+        radial-gradient(ellipse 60% 50% at 18% 0%, rgba(35, 59, 112, .42), transparent 65%),
+        radial-gradient(ellipse 55% 45% at 92% 42%, rgba(90, 35, 55, .3), transparent 68%),
+        radial-gradient(ellipse 50% 42% at 55% 100%, rgba(53, 37, 100, .28), transparent 70%),
+        var(--bg);
+    }
+    .backdrop::before {
+      content: ""; position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(82, 104, 163, .085) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(82, 104, 163, .085) 1px, transparent 1px);
+      background-size: 32px 32px;
+      -webkit-mask-image: radial-gradient(ellipse 85% 70% at 50% 28%, #000 0%, transparent 78%);
+      mask-image: radial-gradient(ellipse 85% 70% at 50% 28%, #000 0%, transparent 78%);
+    }
+    .backdrop::after {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(5,7,19,0) 0%, rgba(5,7,19,.18) 65%, var(--bg) 100%);
+    }
+    .starfield {
+      position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .62;
+      background-image:
+        radial-gradient(1px 1px at 9% 14%, #fff 50%, transparent 51%),
+        radial-gradient(1px 1px at 22% 31%, #b9c8f5 50%, transparent 51%),
+        radial-gradient(1px 1px at 46% 8%, #fff 50%, transparent 51%),
+        radial-gradient(1px 1px at 67% 19%, #8e9bc0 50%, transparent 51%),
+        radial-gradient(1px 1px at 88% 12%, #fff 50%, transparent 51%),
+        radial-gradient(1px 1px at 78% 58%, #b9c8f5 50%, transparent 51%),
+        radial-gradient(1px 1px at 12% 72%, #8e9bc0 50%, transparent 51%),
+        radial-gradient(1px 1px at 95% 82%, #fff 50%, transparent 51%),
+        radial-gradient(1px 1px at 35% 93%, #8e9bc0 50%, transparent 51%);
+      background-size: 100% 100%;
+    }
+
+    .topbar {
+      max-width: 1240px; margin: 0 auto; padding: 22px 24px 18px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .brand {
+      display: inline-flex; align-items: center; gap: 12px;
+      color: var(--cream); text-decoration: none; min-width: 0;
+    }
+    .brand-mark {
+      width: 40px; height: 40px; flex: 0 0 40px; display: grid; place-items: center;
+      background: var(--cyan); color: #041018;
+      font-family: var(--pixel-font); font-size: 23px; font-weight: 700; line-height: 1;
+      box-shadow: 4px 4px 0 #0c3c55;
+      position: relative; top: -2px;
+    }
+    .brand-copy { display: flex; flex-direction: column; gap: 3px; font-family: var(--pixel-font); font-size: 12px; line-height: 1; white-space: nowrap; }
+    .brand-copy small { font-size: 8px; color: var(--muted); }
+    .top-meta {
+      display: flex; align-items: center; justify-content: flex-end; gap: 12px; flex-wrap: wrap;
+      font-family: var(--pixel-font); font-size: 8px; color: var(--muted); white-space: nowrap;
+    }
+    .live { color: var(--green); display: inline-flex; align-items: center; gap: 7px; }
+    .live i { width: 7px; height: 7px; display: inline-block; background: var(--green); animation: pulse 1.5s steps(2, jump-none) infinite; }
+    .meta-sep { color: #3b4977; }
+    .sound-btn {
+      font-family: var(--pixel-font); font-size: 8px; line-height: 1; color: var(--cream);
+      background: #0b1127; border: 1px solid var(--line); padding: 8px 9px; cursor: pointer;
+      transition: border-color .15s, color .15s, background .15s;
+    }
+    .sound-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+    .sound-btn[aria-pressed="true"] { color: #06121c; background: var(--cyan); border-color: var(--cyan); }
+
+    .layout {
+      max-width: 1240px; margin: 30px auto 46px; padding: 0 24px;
+      display: grid; grid-template-columns: minmax(0, 644px) minmax(0, 1fr);
+      gap: 42px; align-items: start;
+    }
+    .stage-col { min-width: 0; }
+    .stage-head {
+      display: flex; align-items: flex-end; justify-content: space-between; gap: 16px;
+      margin-bottom: 15px;
+    }
+    .kicker {
+      display: block; margin-bottom: 10px; color: var(--accent);
+      font-family: var(--pixel-font); font-size: 8px; letter-spacing: .8px; line-height: 1.4;
+    }
+    h1 {
+      margin: 0; font-family: var(--pixel-font); font-weight: 700;
+      font-size: clamp(40px, 4.4vw + 8px, 64px); line-height: .94; letter-spacing: -.5px;
+      color: var(--cream); text-shadow: 4px 4px 0 #281b3d;
+    }
+    h1 em { font-style: normal; color: var(--orange); text-shadow: 4px 4px 0 #682719; }
+    .badge {
+      flex: 0 0 auto; margin-bottom: 3px; padding: 10px 12px;
+      font-family: var(--pixel-font); font-size: 9px; line-height: 1; white-space: nowrap;
+      color: var(--cyan); background: #080c1e; border: 2px solid var(--line);
+      box-shadow: 3px 3px 0 #02040b;
+    }
+    .badge span { color: var(--muted); }
+
+    .cabinet {
+      position: relative; width: fit-content; max-width: 100%; margin-inline: auto;
+      background: #070b1c; border: 2px solid var(--line);
+      box-shadow: 8px 8px 0 #02040b, 0 28px 80px rgba(0, 0, 0, .35);
+    }
+    .cabinet-top, .cabinet-bottom {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 11px 14px; font-family: var(--pixel-font); font-size: 8px; line-height: 1.4;
+      color: var(--muted); letter-spacing: .3px;
+    }
+    .cabinet-top { border-bottom: 1px solid var(--line-soft); }
+    .cabinet-top b { color: var(--cream); font-weight: 400; }
+    .cabinet-top .center { color: var(--orange); }
+    .cabinet-bottom { border-top: 1px solid var(--line-soft); min-height: 43px; }
+    .player-tag { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+    .player-tag .chip { background: var(--accent); color: #041018; padding: 4px 6px; font-weight: 700; }
+    .player-tag strong { color: var(--cream); font-size: 10px; font-weight: 400; letter-spacing: .4px; }
+    .player-tag .pclass { color: var(--muted); font-size: 8px; }
+    .hp { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+    .hp-bar { display: flex; gap: 2px; }
+    .hp-bar i { display: block; width: 8px; height: 8px; background: var(--accent); }
+    .hp-bar i.dim { background: #1a2444; }
+
+    .viewport {
+      position: relative; overflow: hidden; width: 640px; max-width: 100%; aspect-ratio: 8 / 9;
+      background: #040713; cursor: pointer; isolation: isolate;
+    }
+    #scene {
+      display: block; width: 100%; height: 100%;
+      image-rendering: pixelated; image-rendering: crisp-edges;
+      transition: filter .32s ease;
+      background: #040713;
+    }
+    body[data-mode="mars"] #scene { filter: saturate(1.18) sepia(.12) hue-rotate(-12deg) contrast(1.04); }
+    body[data-mode="night"] #scene { filter: saturate(1.08) hue-rotate(20deg) brightness(1.04) contrast(1.02); }
+    .scanlines {
+      position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: .58;
+      background: repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0 3px, rgba(0,0,0,.17) 3px 4px);
+      mix-blend-mode: multiply;
+    }
+    .glass {
+      position: absolute; inset: 0; z-index: 2; pointer-events: none;
+      background:
+        linear-gradient(115deg, rgba(255,255,255,.065) 0%, transparent 22%, transparent 78%, rgba(90,215,255,.045) 100%),
+        radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.5) 100%);
+      box-shadow: inset 0 0 45px rgba(0, 0, 0, .45);
+    }
+    .corner { position: absolute; z-index: 3; width: 17px; height: 17px; border: 0 solid var(--cyan); pointer-events: none; opacity: .82; }
+    .corner.tl { top: 10px; left: 10px; border-top-width: 2px; border-left-width: 2px; }
+    .corner.tr { top: 10px; right: 10px; border-top-width: 2px; border-right-width: 2px; }
+    .corner.bl { bottom: 10px; left: 10px; border-bottom-width: 2px; border-left-width: 2px; }
+    .corner.br { bottom: 10px; right: 10px; border-bottom-width: 2px; border-right-width: 2px; }
+
+    .speech {
+      position: absolute; z-index: 6; left: 16px; top: 16px; max-width: min(240px, 68%);
+      padding: 9px 11px; pointer-events: none;
+      font-family: var(--pixel-font); font-size: 8px; line-height: 1.7; letter-spacing: .2px;
+      color: var(--cream); background: rgba(5, 9, 24, .94);
+      border: 2px solid var(--accent); box-shadow: 3px 3px 0 #000;
+      opacity: 0; transform: translateY(-5px);
+      transition: opacity .16s steps(2, end), transform .16s steps(2, end);
+    }
+    .speech.show { opacity: 1; transform: translateY(0); }
+    .speech::after {
+      content: ""; position: absolute; left: 14px; bottom: -6px; width: 8px; height: 8px;
+      background: rgba(5, 9, 24, .94); border-right: 2px solid var(--accent); border-bottom: 2px solid var(--accent);
+      transform: rotate(45deg) translateY(-3px); z-index: -1;
+    }
+    .cabinet.shake { animation: shake .36s steps(2, end) both; }
+
+    .under-stage {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px 20px;
+      margin-top: 17px; flex-wrap: wrap;
+    }
+    .stage-caption { margin: 0; max-width: 360px; color: var(--muted); font-size: 13.5px; line-height: 1.75; }
+    .stage-caption b { color: var(--cream); font-weight: 500; }
+    .palette-switch { display: flex; gap: 6px; flex-wrap: wrap; }
+    .palette-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 9px; font-family: var(--pixel-font); font-size: 8px; line-height: 1;
+      color: var(--muted); background: #0a0f24; border: 1px solid var(--line); cursor: pointer;
+      transition: color .15s, border-color .15s, background .15s, transform .1s steps(2);
+    }
+    .palette-btn:hover { color: var(--cream); border-color: var(--cyan); }
+    .palette-btn:active { transform: translateY(1px); }
+    .palette-btn.active { color: #041018; background: var(--accent); border-color: var(--accent); }
+    .palette-btn .sw { width: 9px; height: 9px; display: inline-block; border: 1px solid rgba(255,255,255,.25); }
+    .sw-orbit { background: linear-gradient(135deg, var(--cyan) 50%, var(--orange) 50%); }
+    .sw-mars { background: linear-gradient(135deg, #ffae63 50%, #792a2b 50%); }
+    .sw-night { background: linear-gradient(135deg, #9b8cff 50%, #5ad7ff 50%); }
+
+    .info-col { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+    .info-card {
+      position: relative; padding: 25px 24px 22px;
+      background: linear-gradient(180deg, #0c1127 0%, #080c1c 100%);
+      border: 1px solid var(--line); box-shadow: 8px 8px 0 #02040b;
+    }
+    .info-card::before {
+      content: ""; position: absolute; left: -1px; right: -1px; top: -1px; height: 4px;
+      background: linear-gradient(90deg, var(--accent) 0%, var(--orange) 56%, var(--yellow) 100%);
+    }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 15px; }
+    .eyebrow { font-family: var(--pixel-font); font-size: 8px; line-height: 1.65; letter-spacing: .35px; color: var(--accent); }
+    .level {
+      flex: 0 0 auto; padding: 5px 7px; font-family: var(--pixel-font); font-size: 8px; line-height: 1;
+      color: var(--yellow); border: 1px solid #4a3b21; white-space: nowrap;
+    }
+    .info-card h2 {
+      margin: 0; font-family: var(--pixel-font); font-size: 34px; font-weight: 700; line-height: 1.02;
+      color: var(--cream); text-shadow: 3px 3px 0 #271c3d;
+    }
+    .info-card h2 small {
+      display: block; margin-top: 10px; font-family: var(--ui-font); font-size: 13px;
+      font-weight: 400; line-height: 1.4; letter-spacing: 1.5px; color: var(--muted); text-shadow: none;
+    }
+    .bio { margin: 15px 0 18px; color: #b8c2dd; font-size: 14px; line-height: 1.85; }
+    .stats { display: flex; flex-direction: column; gap: 9px; margin: 0 0 18px; }
+    .stat {
+      display: grid; grid-template-columns: 64px minmax(0, 1fr) 26px; align-items: center; gap: 10px;
+      font-family: var(--pixel-font); font-size: 8px; line-height: 1;
+    }
+    .stat > span { color: var(--muted); }
+    .stat .bar { height: 10px; padding: 1px; background: #111932; border: 1px solid #26335b; overflow: hidden; }
+    .stat .bar i {
+      display: block; height: 100%; width: var(--v); background-color: var(--c);
+      background-image: linear-gradient(to bottom, rgba(255,255,255,.3) 0 2px, transparent 2px);
+      animation: grow 1.05s steps(14, end) both;
+    }
+    .stat b { color: var(--cream); font-weight: 400; text-align: right; }
+    .rule { height: 1px; background: var(--line-soft); margin: 16px 0; }
+    .attrs { display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px; margin: 0 0 17px; }
+    .attrs div {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+      padding: 8px 0; border-bottom: 1px dashed #1d294b; min-width: 0;
+    }
+    .attrs dt { flex: 0 0 auto; font-family: var(--pixel-font); font-size: 8px; line-height: 1.4; color: var(--muted); }
+    .attrs dd { margin: 0; font-family: var(--pixel-font); font-size: 8px; line-height: 1.4; color: var(--cream); text-align: right; }
+    .special {
+      display: flex; align-items: flex-start; gap: 13px; margin: 0 0 18px; padding: 13px 14px;
+      background: #0a1230; border: 1px dashed #3c5185;
+    }
+    .special-icon {
+      flex: 0 0 34px; width: 34px; height: 34px; display: grid; place-items: center;
+      color: var(--orange); border: 2px solid var(--orange); font-size: 17px; line-height: 1;
+      box-shadow: 3px 3px 0 #35180e; margin-top: 2px;
+    }
+    .special strong {
+      display: block; margin: 2px 0 5px; font-family: var(--pixel-font); font-size: 10px;
+      font-weight: 700; line-height: 1.4; letter-spacing: .2px; color: var(--orange);
+    }
+    .special p { margin: 0; color: #aab5d1; font-size: 12.5px; line-height: 1.7; }
+    .actions { display: grid; grid-template-columns: 1.08fr 1fr; gap: 10px; }
+    .btn {
+      position: relative; display: flex; align-items: center; gap: 10px; width: 100%;
+      padding: 12px 12px; text-align: left; cursor: pointer; border: 2px solid;
+      font-family: var(--pixel-font); font-size: 10px; line-height: 1.35; letter-spacing: .1px;
+      transition: transform .1s steps(2, end), box-shadow .1s steps(2, end), border-color .15s, color .15s;
+    }
+    .btn .btn-icon { flex: 0 0 auto; font-size: 15px; line-height: 1; }
+    .btn .btn-text { display: flex; flex-direction: column; min-width: 0; }
+    .btn small {
+      display: block; margin-top: 4px; font-family: var(--ui-font); font-size: 11.5px;
+      font-weight: 400; line-height: 1.3; letter-spacing: .5px; opacity: .82;
+    }
+    .btn-primary { color: #170b05; background: var(--orange); border-color: #ffb17d; box-shadow: 4px 4px 0 #7a2d18; }
+    .btn-primary:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 #7a2d18; }
+    .btn-primary:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #7a2d18; }
+    .btn-ghost { color: var(--cream); background: #0b1026; border-color: var(--line); box-shadow: 4px 4px 0 #02040b; }
+    .btn-ghost:hover { color: var(--cyan); border-color: var(--cyan); transform: translate(-2px, -2px); box-shadow: 6px 6px 0 #02040b; }
+    .btn-ghost:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #02040b; }
+    .btn[disabled] { cursor: wait; opacity: .72; transform: none; }
+    .controls {
+      display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px;
+      margin-top: 15px; color: var(--muted); font-size: 12px; line-height: 1.5;
+    }
+    .controls span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+    kbd {
+      display: inline-block; padding: 3px 5px; font-family: var(--pixel-font); font-size: 8px; line-height: 1;
+      color: var(--cream); background: #111935; border: 1px solid #2b3862; border-bottom: 2px solid #000;
+    }
+    .credit {
+      margin: 0; padding: 0 8px; text-align: center;
+      font-family: var(--pixel-font); font-size: 8px; line-height: 1.9; letter-spacing: .25px; color: #5f6d96;
+    }
+    .credit a { color: inherit; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px; }
+    .credit a:hover { color: var(--cyan); }
+
+    .spec-card {
+      padding: 18px 20px 17px; background: #080c1e; border: 1px solid var(--line-soft);
+    }
+    .spec-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+    .spec-meta { font-family: var(--pixel-font); font-size: 8px; line-height: 1.5; color: var(--muted-2); text-align: right; }
+    .swatches { display: flex; height: 24px; margin-bottom: 14px; border: 1px solid var(--line); overflow: hidden; }
+    .swatches i { flex: 1 1 0; display: block; }
+    .spec-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 13px; }
+    .spec-grid div { display: flex; flex-direction: column; gap: 6px; padding: 8px; background: #0b1128; border: 1px solid #1a2445; min-width: 0; }
+    .spec-grid span { font-family: var(--pixel-font); font-size: 8px; line-height: 1.3; color: var(--muted-2); }
+    .spec-grid b { font-family: var(--pixel-font); font-size: 12px; line-height: 1.3; font-weight: 700; color: var(--cream); }
+    .spec-note { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.75; }
+
+    .site-footer {
+      max-width: 1240px; margin: 0 auto 28px; padding: 17px 24px 0;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap;
+      border-top: 1px solid var(--line-soft);
+      font-family: var(--pixel-font); font-size: 8px; line-height: 1.7; color: #52608a;
+    }
+    .site-footer .dot { color: var(--cyan); }
+
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+    @keyframes grow { from { width: 0; } to { width: var(--v); } }
+    @keyframes shake {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-3px, 2px); }
+      40% { transform: translate(3px, -2px); }
+      60% { transform: translate(-2px, -1px); }
+      80% { transform: translate(2px, 1px); }
+    }
+
+    @media (max-width: 1169px) {
+      .layout { grid-template-columns: minmax(0, 1fr); max-width: 700px; gap: 34px; margin-top: 22px; }
+      .stage-head { margin-top: 0; }
+      .info-card { padding: 24px 22px 22px; }
+    }
+    @media (max-width: 560px) {
+      .topbar { padding: 17px 16px 14px; gap: 10px; }
+      .top-meta { gap: 8px; }
+      .top-meta .hide-sm, .top-meta .meta-sep.hide-sm { display: none; }
+      .layout { padding: 0 16px; margin: 18px auto 32px; gap: 28px; }
+      h1 { text-shadow: 3px 3px 0 #281b3d; }
+      h1 em { text-shadow: 3px 3px 0 #682719; }
+      .badge { padding: 8px 8px; font-size: 8px; }
+      .cabinet-top, .cabinet-bottom { padding: 10px 11px; gap: 8px; }
+      .cabinet-top .center { display: none; }
+      .hp-bar i { width: 6px; height: 6px; }
+      .player-tag .pclass { display: none; }
+      .info-card { padding: 21px 16px 18px; }
+      .info-card h2 { font-size: 29px; }
+      .attrs { grid-template-columns: 1fr; gap: 0; }
+      .attrs div { padding: 7px 0; }
+      .actions { grid-template-columns: 1fr; }
+      .under-stage { align-items: flex-start; }
+      .site-footer { padding: 15px 16px 0; margin-bottom: 22px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+      .scanlines { opacity: .35; }
+      .stat .bar i { animation: none; }
+    }
+  </style>
+</head>
+<body data-mode="orbit">
+  <div class="backdrop" aria-hidden="true"></div>
+  <div class="starfield" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="PIXEL ARCHIVE 首页">
+      <span class="brand-mark" aria-hidden="true">M</span>
+      <span class="brand-copy">PIXEL ARCHIVE<small>CHARACTER SELECT</small></span>
+    </a>
+    <div class="top-meta">
+      <span class="live"><i aria-hidden="true"></i> SYSTEM ONLINE</span>
+      <span class="meta-sep hide-sm">/</span>
+      <span class="hide-sm">BUILD 001</span>
+      <button id="soundBtn" class="sound-btn" type="button" aria-pressed="false" aria-label="开关像素音效（M）">SFX OFF</button>
+    </div>
+  </header>
+
+  <main id="top" class="layout">
+    <section class="stage-col" aria-labelledby="page-title">
+      <div class="stage-head">
+        <div>
+          <span class="kicker">CHARACTER 001 // FOUNDER CLASS</span>
+          <h1 id="page-title">PIXEL <em>MUSK</em></h1>
+        </div>
+        <div class="badge" aria-label="80 乘 90 像素">80 × 90 <span>PX</span></div>
+      </div>
+
+      <div class="cabinet" id="cabinet">
+        <div class="cabinet-top" aria-hidden="true">
+          <span>1UP <b>001337</b></span>
+          <span class="center">FOUNDER MODE</span>
+          <span>MARS <b>SOON</b></span>
+        </div>
+
+        <div class="viewport" id="viewport" title="点击画面，发射火箭">
+          <canvas id="scene" width="80" height="90" tabindex="0" role="img"
+            aria-label="像素版马斯克：深蓝西装、白色衬衫，身后是火星、星空和一枚准备升空的像素火箭。点击或按空格发射火箭。"></canvas>
+          <div class="scanlines" aria-hidden="true"></div>
+          <div class="glass" aria-hidden="true"></div>
+          <span class="corner tl" aria-hidden="true"></span>
+          <span class="corner tr" aria-hidden="true"></span>
+          <span class="corner bl" aria-hidden="true"></span>
+          <span class="corner br" aria-hidden="true"></span>
+          <div class="speech" id="speech" role="status" aria-live="polite">FIRST PRINCIPLES.</div>
+        </div>
+
+        <div class="cabinet-bottom">
+          <div class="player-tag">
+            <span class="chip">P1</span>
+            <strong>ELON MUSK</strong>
+            <span class="pclass">FOUNDER CLASS</span>
+          </div>
+          <div class="hp" aria-label="生命值 9 格">
+            <span>HP</span>
+            <div class="hp-bar" aria-hidden="true">
+              <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="dim"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="under-stage">
+        <p class="stage-caption">把火箭、火星和一点点固执，塞进 <b>80×90</b> 个像素。</p>
+        <div class="palette-switch" role="group" aria-label="切换配色">
+          <button class="palette-btn active" type="button" data-mode="orbit" aria-pressed="true"><span class="sw sw-orbit"></span>ORBIT</button>
+          <button class="palette-btn" type="button" data-mode="mars" aria-pressed="false"><span class="sw sw-mars"></span>MARS</button>
+          <button class="palette-btn" type="button" data-mode="night" aria-pressed="false"><span class="sw sw-night"></span>NIGHT</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="info-col" aria-label="角色档案">
+      <div class="info-card">
+        <div class="card-head">
+          <span class="eyebrow">FOUNDER / ENGINEER / MARS ENTHUSIAST</span>
+          <span class="level">LV. 99</span>
+        </div>
+        <h2>ELON MUSK<small>像素版 · 埃隆·马斯克</small></h2>
+        <p class="bio">一个把“不可能”当成待办事项的人。现在他只有 7,200 个像素，但依然在发射火箭。</p>
+
+        <div class="stats" aria-label="角色能力值">
+          <div class="stat"><span>VISION</span><div class="bar"><i style="--v:99%;--c:var(--cyan)"></i></div><b>99</b></div>
+          <div class="stat"><span>RISK</span><div class="bar"><i style="--v:98%;--c:var(--orange)"></i></div><b>98</b></div>
+          <div class="stat"><span>SLEEP</span><div class="bar"><i style="--v:1%;--c:var(--red)"></i></div><b>01</b></div>
+          <div class="stat"><span>MARS</span><div class="bar"><i style="--v:80%;--c:var(--mars)"></i></div><b>80</b></div>
+        </div>
+
+        <div class="rule"></div>
+
+        <dl class="attrs">
+          <div><dt>CLASS</dt><dd>FOUNDER</dd></div>
+          <div><dt>GUILD</dt><dd>ENGINEERS</dd></div>
+          <div><dt>WEAPON</dt><dd>FIRST PRINCIPLES</dd></div>
+          <div><dt>ARMOR</dt><dd>OPTIMISM</dd></div>
+        </dl>
+
+        <div class="special">
+          <div class="special-icon" aria-hidden="true">✦</div>
+          <div>
+            <span class="eyebrow">SPECIAL MOVE</span>
+            <strong>RAPID ITERATION</strong>
+            <p>按空格发射一枚像素火箭。失败？那就再来一次。</p>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button id="launchBtn" class="btn btn-primary" type="button" aria-label="发射火箭（空格键）" aria-keyshortcuts="Space">
+            <span class="btn-icon" aria-hidden="true">▲</span>
+            <span class="btn-text"><span class="label">LAUNCH ROCKET</span><small>发射火箭</small></span>
+          </button>
+          <button id="downloadBtn" class="btn btn-ghost" type="button" aria-label="下载 800 乘 900 PNG 图片">
+            <span class="btn-icon" aria-hidden="true">↓</span>
+            <span class="btn-text"><span class="label">DOWNLOAD PNG</span><small>下载 800×900 像素图</small></span>
+          </button>
+        </div>
+
+        <div class="controls" aria-label="快捷键">
+          <span><kbd>SPACE</kbd> 发射</span>
+          <span><kbd>B</kbd> 眨眼</span>
+          <span><kbd>1–3</kbd> 换色</span>
+          <span><kbd>M</kbd> 音效</span>
+        </div>
+      </div>
+
+      <div class="spec-card">
+        <div class="spec-head">
+          <span class="eyebrow">PIXEL SPEC</span>
+          <span class="spec-meta">80×90 / 57 COLORS</span>
+        </div>
+        <div class="swatches" aria-hidden="true">
+          <i style="background:#040713"></i><i style="background:#0a1027"></i><i style="background:#11152e"></i><i style="background:#1b1838"></i>
+          <i style="background:#2e1228"></i><i style="background:#792a2b"></i><i style="background:#d25b31"></i><i style="background:#ffae63"></i>
+          <i style="background:#5ad7ff"></i><i style="background:#f7f9ff"></i><i style="background:#dbe4fb"></i><i style="background:#f0b99f"></i>
+          <i style="background:#d08c75"></i><i style="background:#835048"></i><i style="background:#304670"></i><i style="background:#050812"></i>
+        </div>
+        <div class="spec-grid">
+          <div><span>PIXELS</span><b>7,200</b></div>
+          <div><span>LAYERS</span><b>03</b></div>
+          <div><span>ROCKET</span><b>01</b></div>
+          <div><span>VIBES</span><b>∞</b></div>
+        </div>
+        <p class="spec-note">以 2022 年的新闻照片为骨相参考，重新取色、重构光影，再逐像素调校。</p>
+      </div>
+
+      <p class="credit">
+        UNOFFICIAL FAN ART · 2026 · 80×90 PX · 57 COLORS<br>
+        REFERENCE: U.S. AIR FORCE / TREVOR COKLEY · <a href="https://commons.wikimedia.org/wiki/File:Elon_Musk_Colorado_2022_(cropped2).jpg" target="_blank" rel="noopener noreferrer">PUBLIC DOMAIN</a>
+      </p>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <span>BUILT ON AN 80×90 GRID <span class="dot">·</span> 57 COLORS</span>
+    <span>MADE FOR THE LOVE OF ROCKETS <span class="dot">·</span> 2026</span>
+  </footer>
+
+  <noscript>
+    <p style="max-width:640px;margin:24px auto;padding:16px;border:1px solid #2a365f;color:#f7f3e8;font-family:sans-serif">
+      这个页面需要 JavaScript 来播放像素动画。静态成品请查看同目录的 pixel-musk-poster.png。
+    </p>
+  </noscript>
+
+  <script>
+  (() => {
+    'use strict';
+
+    const W = 80, H = 90;
+    const META = __META_JSON__;
+    const BG_SRC = '__BG_PNG__';
+    const SUBJECT_SRC = '__SUBJECT_PNG__';
+    const ROCKET_SRC = '__ROCKET_PNG__';
+    const MODE_FILTER = {
+      orbit: 'none',
+      mars: 'saturate(1.18) sepia(.12) hue-rotate(-12deg) contrast(1.04)',
+      night: 'saturate(1.08) hue-rotate(20deg) brightness(1.04) contrast(1.02)'
+    };
+    const MODE_LINES = { orbit: 'ORBIT ONLINE.', mars: 'MARS MODE.', night: 'NIGHT SHIFT.' };
+    const LINES = ['FIRST PRINCIPLES.', 'MARS OR BUST.', 'SHIP IT.', 'OPTIMISM, WITH A DEADLINE.', 'THE BEST PART IS NO PART.'];
+
+    const $ = (sel, root = document) => root.querySelector(sel);
+    const canvas = $('#scene');
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+
+    const stageCol = $('.stage-col');
+    const viewport = $('#viewport');
+    const cabinet = $('#cabinet');
+    const speech = $('#speech');
+    const launchBtn = $('#launchBtn');
+    const launchLabel = $('.label', launchBtn);
+    const downloadBtn = $('#downloadBtn');
+    const downloadLabel = $('.label', downloadBtn);
+    const soundBtn = $('#soundBtn');
+    const paletteBtns = Array.from(document.querySelectorAll('.palette-btn'));
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    const images = {
+      bg: new Image(),
+      subject: new Image(),
+      rocket: new Image()
+    };
+    images.bg.src = BG_SRC;
+    images.subject.src = SUBJECT_SRC;
+    images.rocket.src = ROCKET_SRC;
+
+    let mode = 'orbit';
+    let soundOn = false;
+    let audioCtx = null;
+    let speechTimer = 0;
+    let blinkUntil = 0;
+    let nextBlink = 0;
+    let launch = null;
+    let particles = [];
+    let lastFrame = performance.now();
+    let ready = false;
+
+    // ---------- Sound ----------
+    function ensureAudio() {
+      if (!audioCtx) {
+        const Ctor = window.AudioContext || window.webkitAudioContext;
+        if (!Ctor) return null;
+        audioCtx = new Ctor();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+    function tone(freq, start, dur, type = 'square', vol = 0.03) {
+      if (!soundOn) return;
+      const ac = ensureAudio();
+      if (!ac) return;
+      const t0 = ac.currentTime + start;
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t0);
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.exponentialRampToValueAtTime(vol, t0 + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(gain).connect(ac.destination);
+      osc.start(t0);
+      osc.stop(t0 + dur + 0.03);
+    }
+    function sfx(name) {
+      if (!soundOn) return;
+      if (name === 'launch') {
+        [196, 262, 330, 440, 587, 784].forEach((f, i) => tone(f, i * 0.075, 0.15, 'square', 0.035));
+        tone(98, 0.05, 0.7, 'sawtooth', 0.018);
+      } else if (name === 'switch') {
+        tone(520, 0, 0.05, 'triangle', 0.035);
+        tone(780, 0.055, 0.07, 'triangle', 0.03);
+      } else if (name === 'save') {
+        tone(660, 0, 0.07, 'square', 0.028);
+        tone(880, 0.08, 0.11, 'square', 0.028);
+      } else if (name === 'blip') {
+        tone(660, 0, 0.055, 'square', 0.025);
+      }
+    }
+
+    // ---------- UI helpers ----------
+    function showSpeech(text, ms = 1500) {
+      speech.textContent = text;
+      speech.classList.add('show');
+      window.clearTimeout(speechTimer);
+      speechTimer = window.setTimeout(() => speech.classList.remove('show'), ms);
+    }
+    function triggerBlink(now = performance.now()) {
+      blinkUntil = now + 145;
+    }
+    function setMode(next, announce = true) {
+      if (!MODE_FILTER[next]) return;
+      mode = next;
+      document.body.dataset.mode = next;
+      paletteBtns.forEach((btn) => {
+        const active = btn.dataset.mode === next;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', String(active));
+      });
+      if (announce) {
+        sfx('switch');
+        showSpeech(MODE_LINES[next], 1200);
+        triggerBlink();
+      }
+    }
+    function toggleSound() {
+      soundOn = !soundOn;
+      soundBtn.textContent = soundOn ? 'SFX ON' : 'SFX OFF';
+      soundBtn.setAttribute('aria-pressed', String(soundOn));
+      if (soundOn) {
+        ensureAudio();
+        sfx('switch');
+      }
+    }
+
+    // ---------- Drawing ----------
+    function drawPixelRect(x, y, w, h, color) {
+      ctx.fillStyle = color;
+      ctx.fillRect(x, y, w, h);
+    }
+    function drawTwinkles(now) {
+      for (const [x, y, core, arm] of META.twinkles) {
+        const phase = (x * 7 + y * 11) % 13;
+        const a = 0.55 + 0.45 * Math.sin(now / 520 + phase);
+        if (a <= 0.2) continue;
+        ctx.globalAlpha = a;
+        drawPixelRect(x, y, 1, 1, core);
+        ctx.globalAlpha = a * 0.62;
+        drawPixelRect(x - 1, y, 1, 1, arm);
+        drawPixelRect(x + 1, y, 1, 1, arm);
+        drawPixelRect(x, y - 1, 1, 1, arm);
+        drawPixelRect(x, y + 1, 1, 1, arm);
+      }
+      ctx.globalAlpha = 1;
+    }
+    function drawStaticTrail(alpha) {
+      if (alpha <= 0.01) return;
+      ctx.globalAlpha = alpha;
+      for (const [x, y, color] of META.trail) {
+        drawPixelRect(x, y, 1, 1, color);
+      }
+      ctx.globalAlpha = 1;
+    }
+    function drawParkedRocket() {
+      drawStaticTrail(1);
+      ctx.drawImage(images.rocket, META.rocket.x, META.rocket.y);
+    }
+    function drawBlink(now) {
+      if (now >= blinkUntil) return;
+      for (const b of META.blink) {
+        drawPixelRect(b.x, b.y, b.w, 1, b.skin[0]);
+        drawPixelRect(b.x, b.y + 1, b.w, 1, b.skin[1]);
+        drawPixelRect(b.x, b.y + 2, b.w, 1, b.skin[2]);
+        drawPixelRect(b.x + 1, b.y + 2, b.w - 2, 1, b.lash);
+      }
+    }
+    function updateParticles(dt) {
+      for (const p of particles) {
+        p.x += p.vx * dt * 60;
+        p.y += p.vy * dt * 60;
+        p.vy += 0.012 * dt * 60;
+        p.vx += Math.sin((p.y + p.x) * 0.42) * 0.008;
+        p.life -= p.decay * dt;
+      }
+      if (particles.length) particles = particles.filter((p) => p.life > 0 && p.y < H + 2);
+    }
+    function drawParticles() {
+      for (const p of particles) {
+        ctx.globalAlpha = Math.min(1, p.life * 1.5);
+        drawPixelRect(Math.round(p.x), Math.round(p.y), 1, 1, p.c);
+      }
+      ctx.globalAlpha = 1;
+    }
+    function spawnExhaust(rx, ry) {
+      for (let i = 0; i < 2; i++) {
+        const r = Math.random();
+        const color = r < 0.3 ? '#FFD166' : r < 0.56 ? '#FF8A4C' : r < 0.78 ? '#F7F9FF' : r < 0.92 ? '#5AD7FF' : '#8E9BC0';
+        particles.push({
+          x: rx + 2.4 + (Math.random() * 2 - 1) * 1.7,
+          y: ry + 14 + Math.random() * 2.2,
+          vx: (Math.random() * 2 - 1) * 0.38,
+          vy: 0.3 + Math.random() * 0.58,
+          life: 1,
+          decay: 1 / (0.5 + Math.random() * 0.55),
+          c: color
+        });
+      }
+    }
+    function drawFrame(now) {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastFrame) / 1000));
+      lastFrame = now;
+      if (!ready) return;
+
+      // Background (stars, moon, Mars, gradient).
+      ctx.drawImage(images.bg, 0, 0);
+      drawTwinkles(now);
+
+      let rocketPos = null;
+      let launchT = 0;
+      if (launch) {
+        launchT = (now - launch.start) / launch.duration;
+        if (launchT < 0.96) {
+          const e = Math.pow(Math.max(0, launchT), 2.08);
+          const rx = Math.round(launch.x0 + Math.sin(launchT * Math.PI * 2.2) * 2.1 - e * 5);
+          const ry = Math.round(launch.y0 - e * 66);
+          rocketPos = { x: rx, y: ry };
+          launch.lastX = rx; launch.lastY = ry;
+          if (launchT < 0.84) spawnExhaust(rx, ry);
+        }
+        if (launchT > 1.26) {
+          launch = null;
+          particles = [];
+          launchLabel.textContent = 'LAUNCH ROCKET';
+          launchBtn.disabled = false;
+          launchBtn.removeAttribute('aria-busy');
+          triggerBlink(now);
+        }
+      }
+
+      // Parked rocket + trail.
+      if (!launch) {
+        drawParkedRocket();
+      } else {
+        drawStaticTrail(Math.max(0, 1 - launchT * 2.4));
+      }
+
+      // Portrait (subject sprite already has a 1px ink outline and transparency).
+      ctx.drawImage(images.subject, 0, 0);
+      drawBlink(now);
+
+      // Launch particles + rocket (drawn after the subject; its path stays left of the head).
+      updateParticles(dt);
+      drawParticles();
+      if (launch && rocketPos) {
+        ctx.drawImage(images.rocket, rocketPos.x, rocketPos.y);
+        // Extra 1px flicker under the engine.
+        drawPixelRect(rocketPos.x + 3, rocketPos.y + 15, 1, 1, Math.floor(now / 55) % 2 ? '#FFD166' : '#FF8A4C');
+        drawPixelRect(rocketPos.x + 2, rocketPos.y + 14, 1, 1, '#FFD166');
+        drawPixelRect(rocketPos.x + 4, rocketPos.y + 14, 1, 1, '#FF8A4C');
+      }
+
+      // Auto blink schedule.
+      if (now > nextBlink && !launch) {
+        triggerBlink(now);
+        nextBlink = now + 2600 + Math.random() * 3900;
+      }
+    }
+    function loop(now) {
+      drawFrame(now);
+      window.requestAnimationFrame(loop);
+    }
+
+    // ---------- Actions ----------
+    function startLaunch() {
+      if (!ready || launch) return;
+      launch = {
+        start: performance.now(),
+        duration: 1900,
+        x0: META.rocket.x,
+        y0: META.rocket.y,
+        lastX: META.rocket.x,
+        lastY: META.rocket.y
+      };
+      particles = [];
+      launchBtn.disabled = true;
+      launchBtn.setAttribute('aria-busy', 'true');
+      launchLabel.textContent = 'LAUNCHING';
+      if (!reduceMotion.matches) {
+        cabinet.classList.remove('shake');
+        // Force a reflow so the animation can retrigger.
+        void cabinet.offsetWidth;
+        cabinet.classList.add('shake');
+      }
+      showSpeech(LINES[Math.floor(Math.random() * LINES.length)], 1800);
+      triggerBlink();
+      sfx('launch');
+    }
+
+    function renderStaticScene() {
+      const c = document.createElement('canvas');
+      c.width = W; c.height = H;
+      const x = c.getContext('2d');
+      x.imageSmoothingEnabled = false;
+      x.drawImage(images.bg, 0, 0);
+      for (const [px, py, color] of META.trail) {
+        x.fillStyle = color; x.fillRect(px, py, 1, 1);
+      }
+      x.drawImage(images.rocket, META.rocket.x, META.rocket.y);
+      x.drawImage(images.subject, 0, 0);
+      return c;
+    }
+    let downloadTimer = 0;
+    function downloadPNG() {
+      if (!ready) return;
+      const base = renderStaticScene();
+      const scale = 10;
+      const out = document.createElement('canvas');
+      out.width = W * scale; out.height = H * scale;
+      const o = out.getContext('2d');
+      o.imageSmoothingEnabled = false;
+      const filter = MODE_FILTER[mode];
+      if (filter !== 'none' && 'filter' in o) o.filter = filter;
+      o.drawImage(base, 0, 0, out.width, out.height);
+      o.filter = 'none';
+      out.toBlob((blob) => {
+        if (!blob) {
+          showSpeech('EXPORT FAILED.', 1600);
+          return;
+        }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'pixel-musk-' + mode + '-800x900.png';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 3000);
+        sfx('save');
+        showSpeech('IMAGE SAVED.', 1400);
+        downloadLabel.textContent = 'SAVED';
+        window.clearTimeout(downloadTimer);
+        downloadTimer = window.setTimeout(() => { downloadLabel.textContent = 'DOWNLOAD PNG'; }, 1500);
+      }, 'image/png');
+    }
+
+    // ---------- Events ----------
+    viewport.addEventListener('click', startLaunch);
+    launchBtn.addEventListener('click', startLaunch);
+    downloadBtn.addEventListener('click', downloadPNG);
+    soundBtn.addEventListener('click', toggleSound);
+    paletteBtns.forEach((btn) => btn.addEventListener('click', () => setMode(btn.dataset.mode)));
+    cabinet.addEventListener('animationend', (e) => {
+      if (e.animationName === 'shake') cabinet.classList.remove('shake');
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+      const tag = (e.target && e.target.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      const key = e.key.toLowerCase();
+      if (e.code === 'Space') {
+        if (e.target && e.target.closest && e.target.closest('button, a')) return;
+        e.preventDefault();
+        startLaunch();
+      } else if (key === 'b') {
+        triggerBlink();
+        sfx('blip');
+      } else if (key === '1') {
+        setMode('orbit');
+      } else if (key === '2') {
+        setMode('mars');
+      } else if (key === '3') {
+        setMode('night');
+      } else if (key === 'm') {
+        toggleSound();
+      }
+    });
+
+    // ---------- Pixel-perfect sizing ----------
+    // Snap the canvas to an integer multiple of its 80px artboard so every
+    // sprite pixel renders at exactly the same size on screen.
+    function fitViewport() {
+      const available = Math.floor(stageCol.getBoundingClientRect().width);
+      const width = Math.max(240, Math.min(640, Math.floor(available / 80) * 80));
+      viewport.style.width = width + 'px';
+      viewport.style.height = (width * 9 / 8) + 'px';
+    }
+    fitViewport();
+    window.addEventListener('resize', fitViewport, { passive: true });
+    if ('ResizeObserver' in window) new ResizeObserver(fitViewport).observe(stageCol);
+
+    // ---------- Boot ----------
+    function whenImagesReady() {
+      const list = Object.values(images);
+      return Promise.all(list.map((img) => {
+        if (img.complete && img.naturalWidth) return Promise.resolve();
+        return new Promise((resolve) => {
+          img.addEventListener('load', resolve, { once: true });
+          img.addEventListener('error', resolve, { once: true });
+        });
+      }));
+    }
+    whenImagesReady().then(() => {
+      ready = true;
+      const now = performance.now();
+      lastFrame = now;
+      nextBlink = now + 1800;
+      setMode('orbit', false);
+      drawFrame(now);
+      window.requestAnimationFrame(loop);
+      window.setTimeout(() => showSpeech('READY, PLAYER ONE.', 1500), 420);
+    });
+  })();
+  </script>
+</body>
+</html>
