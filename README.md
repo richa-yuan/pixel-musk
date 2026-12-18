@@ -2,6 +2,8 @@
 
 一个 80×90 的像素角色企划：深蓝西装、白衬衫、火星、星空，以及一枚随时准备升空的像素火箭。
 
+> 🌐 在线试玩：[https://richa-yuan.github.io/pixel-musk/](https://richa-yuan.github.io/pixel-musk/)
+
 ![Pixel Musk 海报](pixel-musk-poster.png)
 
 ![Pixel Musk 循环动画](pixel-musk.gif)
